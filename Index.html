@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NexusGen | Robux Send Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Prevent accidental text selection */
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #05070f);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* Main card */
+        .panel {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(12, 18, 28, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.8rem 1.5rem 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.6);
+            transition: all 0.2s;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #FF4D6D, #4DCBFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #1F2A3E;
+            border-radius: 100px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #B9C8FF;
+            border: 0.5px solid rgba(255,255,255,0.15);
+        }
+
+        .sub {
+            color: #8F9BB5;
+            margin: 0.5rem 0 1.2rem 0;
+            font-size: 0.85rem;
+            border-left: 3px solid #FF4D6D;
+            padding-left: 0.7rem;
+        }
+
+        /* Input groups */
+        .input-group {
+            margin-bottom: 1.1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 0.4rem;
+            color: #C0CFEF;
+        }
+
+        input, select, button {
+            width: 100%;
+            background: #0F1624;
+            border: 1px solid #1F2A40;
+            border-radius: 1.2rem;
+            padding: 0.85rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #FF4D6D;
+            box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.2);
+        }
+
+        /* Amount display */
+        .amount-stack {
+            display: flex;
+            gap: 0.7rem;
+            align-items: center;
+        }
+        .amount-stack input {
+            flex: 2;
+        }
+        .quick-amounts {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        .quick-btn {
+            background: #1E293B;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .quick-btn:active {
+            transform: scale(0.94);
+            background: #FF4D6D;
+        }
+
+        /* Action button */
+        .send-btn {
+            background: linear-gradient(95deg, #FF4D6D, #4DCBFF);
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            margin: 0.7rem 0 1rem 0;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 8px 20px -8px rgba(255, 77, 109, 0.4);
+        }
+        .send-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Live notifications */
+        .toast {
+            background: #1E2A3A;
+            border-left: 5px solid #FF4D6D;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.8rem;
+            animation: fadeSlide 0.2s ease-out;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Activity log */
+        .log-area {
+            background: #080E18;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1.3rem;
+            border: 1px solid #1A2538;
+        }
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #8EA0C0;
+            margin-bottom: 0.6rem;
+        }
+        .log-list {
+            max-height: 130px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .log-item {
+            font-family: monospace;
+            font-size: 0.7rem;
+            background: #0C1320;
+            padding: 6px 8px;
+            border-radius: 12px;
+            border-left: 2px solid #FF4D6D;
+            color: #BCC9F0;
+        }
+        .fake-loader {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #4B5B7A;
+        }
+        ::-webkit-scrollbar { width: 3px; }
+    </style>
+</head>
+<body>
+<div class="panel" id="app">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1><span class="gradient-text">NexusGen</span> <span class="badge">BETA 2.0</span></h1>
+        <i class="fas fa-shield-alt" style="color:#4DCBFF; font-size: 1.3rem;"></i>
+    </div>
+    <div class="sub">⚡ Instant Robux sender (simulated environment)</div>
+
+    <!-- USER INPUT -->
+    <div class="input-group">
+        <label>🆔 Roblox Username</label>
+        <input type="text" id="usernameInput" placeholder="e.g., xX_ProPlayer_Xx" value="Builder_Ben">
+    </div>
+
+    <!-- AMOUNT WITH QUICK PRESETS -->
+    <div class="input-group">
+        <label>💰 Robux Amount</label>
+        <div class="amount-stack">
+            <input type="number" id="robuxAmount" value="500" step="100" min="10">
+            <div class="quick-amounts">
+                <button class="quick-btn" data-amt="1000">1k</button>
+                <button class="quick-btn" data-amt="5000">5k</button>
+                <button class="quick-btn" data-amt="10000">10k</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAKE METHOD (visual) -->
+    <div class="input-group">
+        <label>🌐 Delivery channel (simulated)</label>
+        <select id="deliveryMethod">
+            <option value="direct">⚡ Direct Server Injection</option>
+            <option value="group">👥 Group Payout (instant)</option>
+            <option value="gift">🎁 Premium Gift Wrap</option>
+        </select>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <button class="send-btn" id="sendBtn">
+        🚀 SEND ROBUX
+    </button>
+
+    <!-- Notifications container -->
+    <div id="notificationArea"></div>
+
+    <!-- FAKE LIVE ACTIVITY FEED -->
+    <div class="log-area">
+        <div class="log-header">
+            <span>📡 LIVE TRANSFER ACTIVITY</span>
+            <span id="activityCounter">0 transfers/sec</span>
+        </div>
+        <div class="log-list" id="logList">
+            <div class="log-item">🔥 Nexus_King just received 7,500 Robux</div>
+            <div class="log-item">✨ ProGamer_99 sent 2,000 Robux via group payout</div>
+        </div>
+    </div>
+    <footer>🔒 Client-side simulation | No real Robux transfer. Just a high-end replica.</footer>
+</div>
+
+<!-- Font awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<script>
+    // DOM elements
+    const usernameField = document.getElementById('usernameInput');
+    const amountField = document.getElementById('robuxAmount');
+    const sendBtn = document.getElementById('sendBtn');
+    const notificationArea = document.getElementById('notificationArea');
+    const logList = document.getElementById('logList');
+    const activityCounterSpan = document.getElementById('activityCounter');
+
+    // Helper: show animated toast
+    function showToast(message, isSuccess = true) {
+        const toastDiv = document.createElement('div');
+        toastDiv.className = 'toast';
+        toastDiv.innerHTML = `<i class="fas ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-triangle'}" style="margin-right: 8px; color: ${isSuccess ? '#4DCBFF' : '#FF9F4D'}"></i> ${message}`;
+        notificationArea.prepend(toastDiv);
+        setTimeout(() => {
+            toastDiv.style.opacity = '0';
+            setTimeout(() => toastDiv.remove(), 300);
+        }, 3800);
+    }
+
+    // Fake processing + visual activity
+    function sendRobux() {
+        let username = usernameField.value.trim();
+        let amount = parseInt(amountField.value);
+
+        if (!username) {
+            showToast("❌ Please enter a Roblox username", false);
+            return;
+        }
+        if (isNaN(amount) || amount < 10) {
+            showToast("⚠️ Amount must be at least 10 Robux", false);
+            return;
+        }
+
+        // Disable button during "processing"
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = `<span class="fake-loader"></span> ESTABLISHING SECURE CONNECTION...`;
+        
+        // Simulate network delay (like real fake generators)
+        setTimeout(() => {
+            // Create fake transaction entry in the log
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-item';
+            const randomId = Math.floor(Math.random() * 9000 + 1000);
+            logEntry.innerHTML = `✨ ${username.toUpperCase()} just received ${amount.toLocaleString()} Robux • TXN_${randomId}`;
+            logList.prepend(logEntry);
+            
+            // Update fake activity counter (random between 1-7)
+            const randomActivity = Math.floor(Math.random() * 7) + 1;
+            activityCounterSpan.innerText = `${randomActivity} transfers/sec`;
+            
+            // Success toast with premium visual
+            showToast(`✅ ${amount.toLocaleString()} Robux sent to ${username} (simulated demo).`, true);
+            
+            // Reset button
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = `🚀 SEND ROBUX`;
+            
+            // Additional effect: highlight the username field like a real injection
+            usernameField.style.borderColor = '#4DCBFF';
+            setTimeout(() => usernameField.style.borderColor = '#1F2A40', 800);
+            
+            // Also add a fake "receipt" to the log every time
+            setTimeout(() => {
+                const secondEntry = document.createElement('div');
+                secondEntry.className = 'log-item';
+                secondEntry.innerHTML = `💎 Nexus Bridge verified • +${amount} Robux credited to ${username}`;
+                logList.prepend(secondEntry);
+                if (logList.children.length > 15) {
+                    logList.removeChild(logList.lastChild);
+                }
+            }, 1200);
+            
+        }, 1800);
+    }
+
+    // Quick amount buttons
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const amt = parseInt(btn.getAttribute('data-amt'));
+            if (!isNaN(amt)) amountField.value = amt;
+        });
+    });
+
+    // Attach send event
+    sendBtn.addEventListener('click', sendRobux);
+
+    // Simulate random activity feed every 6 seconds (makes panel feel alive)
+    setInterval(() => {
+        if (document.hasFocus()) {
+            const randomNames = ["DevGamer_42", "BloxyBoss", "PixelPirate", "RubyRacer", "VortexAce"];
+            const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
+            const randomAmount = Math.floor(Math.random() * 8000) + 500;
+            const newLog = document.createElement('div');
+            newLog.className = 'log-item';
+            newLog.innerHTML = `📡 ${randomName} received ${randomAmount.toLocaleString()} Robux via ${Math.random() > 0.5 ? 'Server Sync' : 'Group Share'}`;
+            logList.prepend(newLog);
+            if (logList.children.length > 20) {
+                logList.removeChild(logList.lastChild);
+            }
+            // update counter randomly
+            const freshActivity = Math.floor(Math.random() * 10) + 1;
+            activityCounterSpan.innerText = `${freshActivity} transfers/sec`;
+        }
+    }, 4900);
+</script>
+</body>
+</html>
